@@ -5,7 +5,7 @@ import 'package:demo1/features/climate/data/repositories/climate_repository.dart
 import 'package:demo1/features/greenhouse/data/mock/mock_climate.dart';
 import 'package:demo1/features/greenhouse/data/models/greenhouse_climate.dart';
 import 'package:demo1/features/resources/data/models/usage_series.dart';
-  
+
 class FakeClimateRepository implements ClimateRepository {
   static const int _intervalMinutes = 5;
   static const int _nowMinute = 581; // 09:41

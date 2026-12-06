@@ -2,9 +2,17 @@ import 'package:demo1/core/utils/reading_format.dart';
 import 'package:demo1/features/climate/data/models/climate_series.dart';
 import 'package:demo1/features/climate/data/models/climate_trend.dart';
 import 'package:demo1/features/greenhouse/data/models/greenhouse_climate.dart';
-import 'package:demo1/features/resources/data/models/daily_time.dart';
-import 'package:demo1/features/resources/data/models/usage_series.dart';
+import 'package:demo1/features/resources/presentation/trend_labels.dart';
 import 'package:flutter/material.dart';
+
+export 'package:demo1/features/resources/presentation/trend_labels.dart'
+    show
+        formatMinute,
+        xLabelFor,
+        xIntervalFor,
+        changeAnchorX,
+        sinceLabel,
+        shownValue;
 
 String metricLabel(ClimateMetric m) => switch (m) {
   ClimateMetric.temperature => 'Temperature',
@@ -44,10 +52,6 @@ String rangeText(ClimateMetric m, RangedReading r) {
 String targetText(ClimateTrend trend) =>
     'Target ${rangeText(trend.metric, trend.reading)}';
 
-/// 581 -> "09:41"
-String formatMinute(int minute) =>
-    DailyTime(minute ~/ 60, minute % 60).format();
-
 String trendsCaption(ClimateToday today) {
   final title = today.lastMinute < 12 * 60
       ? 'Morning trends'
@@ -57,62 +61,13 @@ String trendsCaption(ClimateToday today) {
       '${today.sampleIntervalMinutes}-minute sample interval';
 }
 
-// ===== "A closer look" =====
-
-const _weekdays = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
-
-/// label អ័ក្ស X: ថ្ងៃនេះជាម៉ោង, 7 ថ្ងៃជាឈ្មោះថ្ងៃ, ខែជាលេខថ្ងៃ
-String Function(double x) xLabelFor(UsagePeriod p) => switch (p) {
-  UsagePeriod.today => (x) => formatMinute(x.round()),
-  UsagePeriod.week => (x) => _weekdays[x.round().clamp(0, 6).toInt()],
-  UsagePeriod.month => (x) => '${x.round() + 1}',
-};
-
-/// label បង្ហាញត្រង់ x = 0, interval, 2×interval...
-double xIntervalFor(UsagePeriod p) => switch (p) {
-  UsagePeriod.today => 180,
-  UsagePeriod.week => 2,
-  UsagePeriod.month => 8,
-};
-
-bool _pastSix(ClimateSeries s) => s.points.isNotEmpty && s.points.last.x >= 360;
-
-/// ថ្ងៃនេះ ប្រៀបធៀបនឹង 06:00 (ឬ 00:00 បើមុនម៉ោង 06:00)។ ផ្សេងទៀតប្រៀបធៀបនឹងចំណុចដំបូង
-double changeAnchorX(ClimateSeries s) {
-  if (s.points.isEmpty) return 0;
-  if (s.period == UsagePeriod.today && _pastSix(s)) return 360;
-  return s.points.first.x;
-}
-
-String sinceLabel(ClimateSeries s) => switch (s.period) {
-  UsagePeriod.today => _pastSix(s) ? '06:00' : '00:00',
-  UsagePeriod.week => '7 days ago',
-  UsagePeriod.month => '30 days ago',
-};
-
-/// លេខធំ: ថ្ងៃនេះជាតម្លៃបច្ចុប្បន្ន ផ្សេងទៀតជាមធ្យម
-double? shownValue(ClimateSeries s) =>
-    s.period == UsagePeriod.today ? s.reading.value : s.average;
+// ===== "A closer look" (ហៅមុខងារទូទៅ ជាមួយឯកតារបស់ metric) =====
 
 String valueSuffix(ClimateSeries s) =>
-    '${metricUnit(s.metric)} ${s.period == UsagePeriod.today ? 'now' : 'avg'}';
+    trendValueSuffix(s, metricUnit(s.metric));
 
-/// "↑ 1.2 °C since 06:00" (icon ញែកដោយឡែក)
-({IconData? icon, String text})? changeLine(ClimateSeries s) {
-  final change = s.changeSince(changeAnchorX(s));
-  if (change == null) return null;
-
-  // បង្គត់មួយខ្ទង់ ដើម្បីកុំឱ្យ 0.04 បង្ហាញជា "0.0 °C"
-  final rounded = (change.abs() * 10).round() / 10;
-  final since = sinceLabel(s);
-
-  if (rounded == 0) return (icon: null, text: 'No change since $since');
-
-  return (
-    icon: change > 0 ? Icons.arrow_upward : Icons.arrow_downward,
-    text: '${formatReading(rounded)} ${metricUnit(s.metric)} since $since',
-  );
-}
+({IconData? icon, String text})? changeLine(ClimateSeries s) =>
+    trendChangeLine(s, metricUnit(s.metric));
 
 // ===== Ventilation =====
 

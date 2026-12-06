@@ -13,6 +13,8 @@ import 'package:demo1/features/resources/data/repositories/dosing_repository.dar
 import 'package:demo1/features/resources/data/repositories/fake_dosing_repository.dart';
 import 'package:demo1/features/climate/data/repositories/climate_repository.dart';
 import 'package:demo1/features/climate/data/repositories/fake_climate_repository.dart';
+import 'package:demo1/features/soil/data/repositories/fake_soil_repository.dart';
+import 'package:demo1/features/soil/data/repositories/soil_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -59,6 +61,7 @@ class _AppState extends State<App> {
         ),
         Provider<DosingRepository>(create: (_) => FakeDosingRepository()),
         Provider<ClimateRepository>(create: (_) => FakeClimateRepository()),
+        Provider<SoilRepository>(create: (_) => FakeSoilRepository()),
       ],
       child: MaterialApp.router(
         debugShowCheckedModeBanner: false,

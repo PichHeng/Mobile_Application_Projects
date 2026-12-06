@@ -48,7 +48,7 @@ class ClimateZone {
     required this.temperature,
     required this.humidity,
   });
-  final String letter;
+final String letter;
   final String name;
   final double temperature;
   final double humidity;

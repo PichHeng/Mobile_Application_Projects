@@ -19,6 +19,7 @@ class TrendLineChart extends StatelessWidget {
     required this.xLabel,
     this.unit = '',
     this.height = 200,
+    this.rangePadding = 0.5,
   });
 
   final List<ChartPoint> points;
@@ -31,13 +32,15 @@ class TrendLineChart extends StatelessWidget {
   final String unit;
   final double height;
 
+  final double rangePadding;
+
   @override
   Widget build(BuildContext context) {
     if (points.isEmpty) return SizedBox(height: height);
     final ys = points.map((p) => p.y);
     final lo = math.min(ys.reduce(math.min), bandMin);
     final hi = math.max(ys.reduce(math.max), bandMax);
-    final range = niceRange(lo, hi);
+    final range = niceRange(lo, hi, pad: rangePadding);
 
     final minX = points.first.x;
     final maxX = points.last.x > minX ? points.last.x : minX + 1;
