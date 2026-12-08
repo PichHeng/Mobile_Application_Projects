@@ -1,5 +1,6 @@
 import 'package:demo1/features/greenhouse/data/mock/mock_energy.dart';
 import 'package:demo1/features/greenhouse/data/mock/mock_fertilizer.dart';
+import 'package:demo1/features/greenhouse/data/mock/mock_soil_zones.dart';
 import 'package:demo1/features/greenhouse/data/mock/mock_water.dart';
 import 'package:demo1/features/resources/data/models/energy_report.dart';
 import 'package:demo1/features/resources/data/models/fertilizer_report.dart';
@@ -24,45 +25,36 @@ class FakeResourceUsageRepository implements ResourceUsageRepository {
   ];
   static const _baseKwh = [10.8, 4.2, 2.1, 1.3];
 
+  // ទឹកដែលតំបន់នីមួយៗប្រើថ្ងៃនេះ (បូក = 246 L)
+  static const Map<String, double> _zoneLitres = {'A': 96, 'B': 102, 'C': 48};
+
   // ===== Energy =====
 
   @override
   Future<EnergyReport> getEnergy(UsagePeriod period) async {
     await Future.delayed(const Duration(milliseconds: 300));
     final series = switch (period) {
-      UsagePeriod.today => _energyToday(),
-      UsagePeriod.week => _energyWeek(),
-      UsagePeriod.month => _energyMonth(),
+      UsagePeriod.today => UsageSeries(
+        points: _hourly(mockEnergyTodayHourly),
+        previousTotal: mockEnergyYesterday,
+        budget: 22,
+      ),
+      UsagePeriod.week => UsageSeries(
+        points: _weekdays(const [19.8, 21.4, 20.2, 22.1, 19.5, 20.9, 18.4]),
+        previousTotal: 148,
+      ),
+      UsagePeriod.month => UsageSeries(
+        points: [
+          for (var i = 0; i < 30; i++)
+            UsagePoint('${i + 1}', 17 + (i % 7) * 0.9 + (i % 3) * 0.4),
+        ],
+        previousTotal: 560,
+      ),
     };
     return EnergyReport(
       series: series,
       ratePerKwh: _ratePerKwh,
       consumers: _consumers(series.total),
-    );
-  }
-
-  UsageSeries _energyToday() {
-    return UsageSeries(
-      points: _hourly(mockEnergyTodayHourly),
-      previousTotal: mockEnergyYesterday,
-      budget: 22,
-    );
-  }
-
-  UsageSeries _energyWeek() {
-    return UsageSeries(
-      points: _weekdays(const [19.8, 21.4, 20.2, 22.1, 19.5, 20.9, 18.4]),
-      previousTotal: 148,
-    );
-  }
-
-  UsageSeries _energyMonth() {
-    return UsageSeries(
-      points: [
-        for (var i = 0; i < 30; i++)
-          UsagePoint('${i + 1}', 17 + (i % 7) * 0.9 + (i % 3) * 0.4),
-      ],
-      previousTotal: 560,
     );
   }
 
@@ -109,43 +101,39 @@ class FakeResourceUsageRepository implements ResourceUsageRepository {
     );
   }
 
-  // លីត្រថ្ងៃនេះ: A=96, B=102, C=48 (បូក ២៤៦) ពង្រីកតាមរយៈពេល
+  /// សំណើម, ឈ្មោះ និង target មកពីបញ្ជីតំបន់រួម មិនមែនសរសេរថេរទៀតទេ
   List<WaterZone> _zones(double total) {
-    const baseLitres = [96.0, 102.0, 48.0];
     const baseTotal = 246.0;
     final factor = total / baseTotal;
 
-    WaterZone zone(int i, String letter, String name, double moisture) {
-      return WaterZone(
-        letter: letter,
-        name: name,
-        moisture: moisture,
-        targetMin: 35,
-        targetMax: 50,
-        mode: IrrigationMode.auto,
-        litres: baseLitres[i] * factor,
-      );
-    }
-
     return [
-      zone(0, 'A', 'Leafy greens', 42),
-      zone(1, 'B', 'Tomatoes', 28),
-      zone(2, 'C', 'Herbs', 38),
+      for (final z in mockSoilZones)
+        WaterZone(
+          letter: z.letter,
+          name: z.name,
+          moisture: z.moisture.value,
+          targetMin: z.moisture.min,
+          targetMax: z.moisture.max,
+          mode: IrrigationMode.auto,
+          litres: (_zoneLitres[z.letter] ?? 0) * factor,
+        ),
     ];
   }
 
-  // Fertilizer
+  // ===== Fertilizer =====
+
   @override
-  Future<FertilizerReport> getFertillizer(UsagePeriod period) async {
+  Future<FertilizerReport> getFertilizer(UsagePeriod period) async {
     await Future.delayed(const Duration(milliseconds: 300));
-    final todayTotal = _sum(mockFertillizerTodayHourly);
+    final todayTotal = _sum(mockFertilizerTodayHourly);
+
     return switch (period) {
       UsagePeriod.today => FertilizerReport(
         series: UsageSeries(
-          points: _hourly(mockFertillizerTodayHourly),
+          points: _hourly(mockFertilizerTodayHourly),
           previousTotal: 3.6,
         ),
-        plannedLitres: mockFertillizerPlannedSoFar,
+        plannedLitres: mockFertilizerPlannedSoFar,
         mixPreparedLitres: 450,
       ),
       UsagePeriod.week => FertilizerReport(
@@ -171,6 +159,7 @@ class FakeResourceUsageRepository implements ResourceUsageRepository {
   }
 
   // ===== ជំនួយរួម =====
+
   double _sum(List<double> values) =>
       values.fold<double>(0, (sum, v) => sum + v);
 

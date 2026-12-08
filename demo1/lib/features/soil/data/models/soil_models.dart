@@ -54,6 +54,12 @@ class SoilZone {
 
   /// "Needs care" ពេលការអានណាមួយក្រៅ target (ស្មើព្រំដែនពិតជាក្នុង target)
   bool get needsCare => _all.any((r) => !r.isInRange);
+
+  /// សំណើមក្រោម target។ ស្មើព្រំដែនពិតមិនទាន់ស្ងួត ដូច WaterZone.isDry
+  bool get isDry => moisture.value < moisture.min;
+
+  /// ចំនួនខ្វះពី target: 28 ទល់ 35 → 7។ ០ បើមិនស្ងួត
+  double get moistureShortfall => isDry ? moisture.min - moisture.value : 0;
 }
 
 class SoilToday {
@@ -75,6 +81,23 @@ class SoilToday {
     }
     return zones.isEmpty ? null : zones.first.id;
   }
+
+  /// តំបន់ស្ងួត តម្រៀបស្ងួតខ្លាំងជាងគេមុន។ ស្មើគ្នាតម្រៀបតាមអក្សរតំបន់
+  /// (sort របស់ Dart មិនធានាលំដាប់ស្មើគ្នា ដូច្នេះត្រូវមានលក្ខខណ្ឌទីពីរ)
+  List<SoilZone> get dryZones {
+    final dry = zones.where((z) => z.isDry).toList();
+    dry.sort((a, b) {
+      final byShortfall = b.moistureShortfall.compareTo(a.moistureShortfall);
+      return byShortfall != 0 ? byShortfall : a.letter.compareTo(b.letter);
+    });
+    return dry;
+  }
+
+  /// សីតុណ្ហភាពដីមធ្យម។ null បើគ្មានតំបន់
+  double? get averageTemperature => zones.isEmpty
+      ? null
+      : zones.fold<double>(0, (sum, z) => sum + z.temperature.value) /
+            zones.length;
 }
 
 class SoilSeries extends TrendSeries {

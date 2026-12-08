@@ -6,5 +6,5 @@ import 'package:demo1/features/resources/data/models/water_report.dart';
 abstract class ResourceUsageRepository {
   Future<EnergyReport> getEnergy(UsagePeriod period);
   Future<WaterReport> getWater(UsagePeriod period);
-  Future<FertilizerReport> getFertillizer(UsagePeriod period);
+  Future<FertilizerReport> getFertilizer(UsagePeriod period);
 }

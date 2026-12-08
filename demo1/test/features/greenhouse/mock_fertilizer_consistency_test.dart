@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('overview and fertilizer page agree on todays fertilizer', () async {
     final overview = await FakeGreenhouseRepository().getOverview();
-    final fertilizer = await FakeResourceUsageRepository().getFertillizer(
+    final fertilizer = await FakeResourceUsageRepository().getFertilizer(
       UsagePeriod.today,
     );
 
@@ -19,7 +19,7 @@ void main() {
   });
 
   test('todays fertilizer is on the daily plan', () async {
-    final fertilizer = await FakeResourceUsageRepository().getFertillizer(
+    final fertilizer = await FakeResourceUsageRepository().getFertilizer(
       UsagePeriod.today,
     );
 
@@ -27,7 +27,7 @@ void main() {
   });
 
   test('the cumulative chart ends at the total', () async {
-    final fertilizer = await FakeResourceUsageRepository().getFertillizer(
+    final fertilizer = await FakeResourceUsageRepository().getFertilizer(
       UsagePeriod.today,
     );
 
@@ -39,8 +39,8 @@ void main() {
 
   test('the last day of the week equals todays total', () async {
     final repo = FakeResourceUsageRepository();
-    final today = await repo.getFertillizer(UsagePeriod.today);
-    final week = await repo.getFertillizer(UsagePeriod.week);
+    final today = await repo.getFertilizer(UsagePeriod.today);
+    final week = await repo.getFertilizer(UsagePeriod.week);
 
     expect(week.series.points.last.value, closeTo(today.series.total, 0.0001));
   });

@@ -1,6 +1,5 @@
 import 'package:demo1/core/utils/chart_point.dart';
-import 'package:demo1/features/greenhouse/data/mock/mock_soil.dart';
-import 'package:demo1/features/resources/data/models/daily_time.dart';
+import 'package:demo1/features/greenhouse/data/mock/mock_soil_zones.dart';
 import 'package:demo1/features/resources/data/models/usage_series.dart';
 import 'package:demo1/features/soil/data/models/soil_models.dart';
 import 'package:demo1/features/soil/data/repositories/soil_repository.dart';
@@ -8,59 +7,10 @@ import 'package:demo1/features/soil/data/repositories/soil_repository.dart';
 class FakeSoilRepository implements SoilRepository {
   static const int _nowMinute = 581; // 09:41
 
-  // ម៉ោងស្រោចទឹកត្រូវនឹងកាលវិភាគ Water (ស្ទួន ហើយនឹង unify មេរៀនក្រោយ)
-  static const List<SoilZone> _zones = [
-    SoilZone(
-      letter: 'A',
-      name: 'Leafy greens',
-      shortName: 'Greens',
-      bedName: 'Leafy greens bed',
-      probe: 'S-A01',
-      depthCm: 15,
-      moisture: mockSoilMoistureA,
-      temperature: mockSoilTempA,
-      ph: mockSoilPhA,
-      nitrogen: mockSoilNitrogenA,
-      phosphorus: mockSoilPhosphorusA,
-      potassium: mockSoilPotassiumA,
-      nextIrrigation: DailyTime(11, 0),
-    ),
-    SoilZone(
-      letter: 'B',
-      name: 'Tomatoes',
-      shortName: 'Tomatoes',
-      bedName: 'Tomato bed',
-      probe: 'S-B02',
-      depthCm: 15,
-      moisture: mockSoilMoistureB,
-      temperature: mockSoilTempB,
-      ph: mockSoilPhB,
-      nitrogen: mockSoilNitrogenB,
-      phosphorus: mockSoilPhosphorusB,
-      potassium: mockSoilPotassiumB,
-      nextIrrigation: DailyTime(10, 30),
-    ),
-    SoilZone(
-      letter: 'C',
-      name: 'Herbs',
-      shortName: 'Herbs',
-      bedName: 'Herb bed',
-      probe: 'S-C01',
-      depthCm: 15,
-      moisture: mockSoilMoistureC,
-      temperature: mockSoilTempC,
-      ph: mockSoilPhC,
-      nitrogen: mockSoilNitrogenC,
-      phosphorus: mockSoilPhosphorusC,
-      potassium: mockSoilPotassiumC,
-      nextIrrigation: DailyTime(11, 30),
-    ),
-  ];
-
   @override
   Future<SoilToday> getToday() async {
     await Future.delayed(const Duration(milliseconds: 400));
-    return const SoilToday(_zones);
+    return const SoilToday(mockSoilZones);
   }
 
   @override
@@ -70,7 +20,7 @@ class FakeSoilRepository implements SoilRepository {
   ) async {
     await Future.delayed(const Duration(milliseconds: 300));
 
-    final zone = _zones.firstWhere(
+    final zone = mockSoilZones.firstWhere(
       (z) => z.id == zoneId,
       orElse: () => throw ArgumentError.value(zoneId, 'zoneId', 'unknown zone'),
     );
@@ -138,7 +88,7 @@ class FakeSoilRepository implements SoilRepository {
     ];
   }
 
-  /// បន្ទាត់ត្រង់រវាងចំណុចយុថ្កា (ចម្លងពី Climate: លើកទី ២)
+  /// បន្ទាត់ត្រង់រវាងចំណុចយុថ្កា
   double _interpolate(List<(int, double)> anchors, int minute) {
     if (minute >= anchors.last.$1) return anchors.last.$2;
 

@@ -12,7 +12,7 @@ class FakeDosingRepository implements DosingRepository {
   Future<DosingSnapshot> getSnapshot() async {
     await Future.delayed(const Duration(milliseconds: 200));
 
-    final total = mockFertillizerTodayHourly.fold<double>(0, (s, v) => s + v);
+    final total = mockFertilizerTodayHourly.fold<double>(0, (s, v) => s + v);
     const share = _doseA + _doseB;
 
     return DosingSnapshot(

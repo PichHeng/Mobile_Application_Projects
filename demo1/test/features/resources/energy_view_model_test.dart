@@ -40,7 +40,7 @@ class _StubRepository implements ResourceUsageRepository {
       throw UnimplementedError('not used in these tests');
 
   @override
-  Future<FertilizerReport> getFertillizer(UsagePeriod period) =>
+  Future<FertilizerReport> getFertilizer(UsagePeriod period) =>
       throw UnimplementedError('not used in these tests');
 }
 

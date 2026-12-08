@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('the two dosing pumps add up to the fertilizer used today', () async {
     final snapshot = await FakeDosingRepository().getSnapshot();
-    final usage = await FakeResourceUsageRepository().getFertillizer(
+    final usage = await FakeResourceUsageRepository().getFertilizer(
       UsagePeriod.today,
     );
 

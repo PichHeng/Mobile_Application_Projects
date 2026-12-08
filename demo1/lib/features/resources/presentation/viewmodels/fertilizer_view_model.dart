@@ -5,7 +5,7 @@ import 'package:demo1/features/resources/presentation/viewmodels/period_report_v
 
 class FertilizerViewModel extends PeriodReportViewModel<FertilizerReport> {
   FertilizerViewModel(ResourceUsageRepository repository)
-    : super(repository.getFertillizer);
+    : super(repository.getFertilizer);
 
   FertilizerReport? get report => data;
   UsageSeries? get series => data?.series;

@@ -45,7 +45,7 @@ class OverviewView extends StatelessWidget {
     final target =
         '${formatReading(a.targetMin)}–${formatReading(a.targetMax)}%';
     final time = DateFormat('HH:mm').format(a.nextIrrigation);
-    return '${a.cropName} bed moisture is ${formatReading(a.moisture)}%, '
+    return '${a.bedName} moisture is ${formatReading(a.moisture)}%, '
         'below its $target target. '
         'Check the drippers before the next cycle at $time.';
   }

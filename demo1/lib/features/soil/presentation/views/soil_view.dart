@@ -7,13 +7,19 @@ import 'package:demo1/core/widgets/metric_card.dart';
 import 'package:demo1/core/widgets/pill_tabs.dart';
 import 'package:demo1/core/widgets/readings_footer.dart';
 import 'package:demo1/core/widgets/screen_top_bar.dart';
+import 'package:demo1/core/widgets/section_header.dart';
 import 'package:demo1/core/widgets/status_chip.dart';
+import 'package:demo1/features/soil/data/models/care_tips.dart';
 import 'package:demo1/features/soil/data/models/soil_models.dart';
 import 'package:demo1/features/soil/data/repositories/soil_repository.dart';
 import 'package:demo1/features/soil/presentation/soil_labels.dart';
 import 'package:demo1/features/soil/presentation/viewmodels/soil_view_model.dart';
+import 'package:demo1/features/soil/presentation/widgets/bed_table.dart';
+import 'package:demo1/features/soil/presentation/widgets/care_section.dart';
+import 'package:demo1/features/soil/presentation/widgets/nutrients_section.dart';
 import 'package:demo1/features/soil/presentation/widgets/soil_moisture_card.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 class SoilView extends StatelessWidget {
@@ -64,7 +70,20 @@ class _SoilBody extends StatelessWidget {
                   const SoilMoistureCard(),
                   const SizedBox(height: AppSpacing.md),
                   _TempPhRow(zone: zone),
-                  // TODO មេរៀនទី ២៤: Nutrients, តារាង bed, "Give Zone B a little care"
+                  const SizedBox(height: AppSpacing.xl),
+                  NutrientsSection(zone: zone),
+                  const SizedBox(height: AppSpacing.xl),
+                  const SectionHeader(title: 'Every bed, at a glance'),
+                  const SizedBox(height: AppSpacing.md),
+                  BedTable(today: today, selectedId: zone.id),
+                  if (careTipsFor(zone).isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.xl),
+                    CareSection(
+                      zone: zone,
+                      now: vm.now,
+                      onReview: () => context.go('/overview/resources/water'),
+                    ),
+                  ],
                   const SizedBox(height: AppSpacing.xl),
                   ReadingsFooter(time: vm.now),
                   const SizedBox(height: AppSpacing.md),

@@ -8,10 +8,8 @@ class ResourceSummary {
   });
 
   final double energyKwh;
-  // -0.12 មានន័យថាតិចជាង ១២% ធៀបនឹងម្សិលមិញ
   final double energyChangeVsYesterday;
   final double waterLitres;
-  // 0.77 មានន័យថាប្រើអស់ ៧៧% នៃកូតាប្រចាំថ្ងៃ
   final double waterAllowanceUsed;
   final double fertilizerLitres;
 }
@@ -32,30 +30,6 @@ class PlantHealthSummary {
   int get healthyPercent => total == 0 ? 0 : (healthy / total * 100).round();
 }
 
-class RootsInsignt {
-  const RootsInsignt({required this.soilTemperature, this.lowMoistureZone});
-  final double soilTemperature;
-  // null មានន័យថាគ្មានតំបន់ណាខ្វះសំណើម
-  final String? lowMoistureZone;
-}
-
-class MoistureAlert {
-  const MoistureAlert({
-    required this.zoneName,
-    required this.cropName,
-    required this.moisture,
-    required this.targetMin,
-    required this.targetMax,
-    required this.nextIrrigation,
-  });
-  final String zoneName;
-  final String cropName;
-  final double moisture;
-  final double targetMin;
-  final double targetMax;
-  final DateTime nextIrrigation;
-}
-
 class RootsInsight {
   const RootsInsight({required this.soilTemperature, this.lowMoistureZone});
 
@@ -63,6 +37,27 @@ class RootsInsight {
 
   /// null មានន័យថាគ្មានតំបន់ណាខ្វះសំណើម
   final String? lowMoistureZone;
+}
+
+class MoistureAlert {
+  const MoistureAlert({
+    required this.zoneName,
+    required this.bedName,
+    required this.moisture,
+    required this.targetMin,
+    required this.targetMax,
+    required this.nextIrrigation,
+  });
+
+  /// "Zone B"
+  final String zoneName;
+
+  /// "Tomato bed"
+  final String bedName;
+  final double moisture;
+  final double targetMin;
+  final double targetMax;
+  final DateTime nextIrrigation;
 }
 
 class OverviewSummary {
