@@ -3,6 +3,7 @@ import 'package:demo1/features/greenhouse/data/mock/mock_soil_zones.dart';
 import 'package:demo1/features/resources/data/models/usage_series.dart';
 import 'package:demo1/features/soil/data/models/soil_models.dart';
 import 'package:demo1/features/soil/data/repositories/soil_repository.dart';
+import 'package:demo1/features/soil/data/soil_history.dart';
 
 class FakeSoilRepository implements SoilRepository {
   static const int _nowMinute = 581; // 09:41
@@ -27,8 +28,8 @@ class FakeSoilRepository implements SoilRepository {
 
     final points = switch (period) {
       UsagePeriod.today => _today(zone),
-      UsagePeriod.week => _history(zone, 7),
-      UsagePeriod.month => _history(zone, 30),
+      UsagePeriod.week => soilHistory(zone, 7),
+      UsagePeriod.month => soilHistory(zone, 30),
     };
 
     return SoilSeries(
@@ -75,18 +76,6 @@ class FakeSoilRepository implements SoilRepository {
       (_nowMinute, zone.moisture.value),
     ],
   };
-
-  /// ថ្ងៃមុនៗ: មធ្យម ± ភាពប្រែប្រួលកំណត់ជាមុន។ ថ្ងៃចុងក្រោយ = តម្លៃបច្ចុប្បន្ន
-  List<ChartPoint> _history(SoilZone zone, int count) {
-    final base = zone.id == 'A' ? 43.0 : (zone.id == 'B' ? 40.0 : 39.0);
-    const spread = 1.2;
-
-    return [
-      for (var i = 0; i < count - 1; i++)
-        ChartPoint(i.toDouble(), base + (((i * 7) % 11) - 5) * spread),
-      ChartPoint((count - 1).toDouble(), zone.moisture.value),
-    ];
-  }
 
   /// បន្ទាត់ត្រង់រវាងចំណុចយុថ្កា
   double _interpolate(List<(int, double)> anchors, int minute) {

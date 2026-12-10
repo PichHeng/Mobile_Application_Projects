@@ -26,24 +26,41 @@ class TrendLineChart extends StatelessWidget {
   final double bandMin;
   final double bandMax;
 
-  // label អ័ក្ស X បង្ហាញត្រង់ minX + k + xInterval
+  /// label អ័ក្ស X បង្ហាញត្រង់ minX + k × xInterval ហើយចំណុចចុងក្រោយមាន label ជានិច្ច
   final double xInterval;
   final String Function(double x) xLabel;
   final String unit;
   final double height;
 
+  /// គម្លាតរបស់អ័ក្ស Y ធៀបនឹងទទឹងទិន្នន័យ (Climate 0.5, Soil 0.25)
   final double rangePadding;
+
+  /// "60%" ប៉ុន្តែ "28 °C" (ឯកតា % ភ្ជាប់ជាប់ ឯកតាផ្សេងមានដកឃ្លា)
+  String _topLabel(String text) {
+    if (unit.isEmpty) return text;
+    return unit == '%' ? '$text$unit' : '$text $unit';
+  }
 
   @override
   Widget build(BuildContext context) {
     if (points.isEmpty) return SizedBox(height: height);
+
     final ys = points.map((p) => p.y);
     final lo = math.min(ys.reduce(math.min), bandMin);
     final hi = math.max(ys.reduce(math.max), bandMax);
     final range = niceRange(lo, hi, pad: rangePadding);
 
     final minX = points.first.x;
-    final maxX = points.last.x > minX ? points.last.x : minX + 1;
+    final lastX = points.last.x;
+    final maxX = lastX > minX ? lastX : minX + 1;
+
+    final labelXs = axisLabelPositions(
+      first: minX,
+      last: lastX,
+      interval: xInterval,
+    );
+    bool isLabelled(double x) => labelXs.any((p) => (p - x).abs() < 1e-6);
+
     return SizedBox(
       height: height,
       child: LineChart(
@@ -86,7 +103,7 @@ class TrendLineChart extends StatelessWidget {
                   return SideTitleWidget(
                     meta: meta,
                     child: Text(
-                      isTop && unit.isNotEmpty ? '$text $unit' : text,
+                      isTop ? _topLabel(text) : text,
                       style: AppType.caption,
                     ),
                   );
@@ -98,12 +115,11 @@ class TrendLineChart extends StatelessWidget {
                 showTitles: true,
                 reservedSize: 28,
                 interval: xInterval,
+                minIncluded: true,
+                maxIncluded: true,
                 getTitlesWidget: (value, meta) {
-                  // បង្ហាញតែត្រង់ពហុគុណនៃ xInterval (មិនថា chart ហៅតម្លៃអ្វីផ្សេង)
-                  final k = (value - minX) / xInterval;
-                  if ((k - k.round()).abs() > 1e-6 || value > maxX + 1e-9) {
-                    return const SizedBox.shrink();
-                  }
+                  // បង្ហាញតែ label ដែលបានជ្រើសក្នុង axisLabelPositions
+                  if (!isLabelled(value)) return const SizedBox.shrink();
                   return SideTitleWidget(
                     meta: meta,
                     child: Text(xLabel(value), style: AppType.caption),

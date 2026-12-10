@@ -4,6 +4,7 @@ import 'package:demo1/features/soil/data/repositories/soil_repository.dart';
 import 'package:demo1/features/soil/presentation/viewmodels/soil_chart_view_model.dart';
 import 'package:flutter/foundation.dart';
 
+
 class SoilViewModel extends ChangeNotifier {
   SoilViewModel(SoilRepository repository, {DateTime Function()? clock})
     : _repository = repository,

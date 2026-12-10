@@ -82,3 +82,35 @@ AxisRange niceRange(
 /// បង្ហាញ label រៀងរាល់ប៉ុន្មានចំណុច ដើម្បីឱ្យមានប្រហែល ៤ label
 /// ១០ ចំណុច -> ៣, ៧ -> ២, ៣០ -> ៨
 int axisLabelStep(int count) => math.max(1, (count / 4).ceil());
+
+/// ទីតាំង label អ័ក្ស X: first, first+interval, ... ហើយ **last** មាន label ជានិច្ច។
+/// label មុនដែលនៅជិត last តិចជាង [minGapFraction] × ទទឹងសរុប ត្រូវលាក់
+/// ដើម្បីកុំឱ្យជាន់គ្នា។ ឧ. ថ្ងៃនេះ: 0, 180, 360, (540 លាក់), 581
+List<double> axisLabelPositions({
+  required double first,
+  required double last,
+  required double interval,
+  double minGapFraction = 0.18,
+}) {
+  final span = last - first;
+  if (span <= 0) return [first];
+  if (interval <= 0) return [first, last];
+
+  final positions = <double>[];
+  for (var k = 0; k < 10000; k++) {
+    final x = first + k * interval;
+    if (x > last + 1e-9) break;
+    positions.add(x);
+  }
+
+  // last ស្ថិតលើជំហានពិតប្រាកដ គ្មានអ្វីត្រូវកែ
+  if ((positions.last - last).abs() < 1e-9) return positions;
+
+  // លាក់ label ដែលជិត last ពេក (មិនដែលលុប label ទី ១)
+  final minGap = span * minGapFraction;
+  while (positions.length > 1 && last - positions.last < minGap) {
+    positions.removeLast();
+  }
+  positions.add(last);
+  return positions;
+}
